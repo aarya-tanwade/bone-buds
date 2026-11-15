@@ -275,6 +275,14 @@ code/
         T03_independent_stereo.ino   Independent stereo test
         README.md
 
+cad/
+  README.md                          Mechanical specifications & 3D printing guide
+  3mf/
+    bone_buds_print_ready.3mf        Complete multi-part 3MF project with build-plate layout
+  stl/
+    bone_buds_print_ready.stl        Print-ready build plate assembly (all 10 components)
+    parts/                           Individual component STLs (Band, Pod, Holders, Caps, etc.)
+
 docs/
   README.md                          Documentation index
   test-setup.md                      Current hardware connections
@@ -301,7 +309,7 @@ With independent stereo playback verified, our next objective is to move towards
 | **Perfboard prototype** | NEXT | Replace temporary breadboard connections with a more stable assembly |
 | **Battery integration** | Planned | Develop portable power and test battery-powered playback and runtime |
 | **Product concept** | Planned | Explore product form, wearable arrangement and industrial design ideas |
-| **3D mechanical design** | Not started | Develop the enclosure and mechanical assembly |
+| **3D mechanical design** | In progress | Print-ready 3MF project & component STLs published in `cad/` |
 | **Final testing** | Planned | Validate audio quality, reliability, power consumption and thermal behaviour |
 | **System optimization** | Planned | Refine firmware, hardware and overall listening experience |
 
