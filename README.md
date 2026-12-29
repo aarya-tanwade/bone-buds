@@ -8,9 +8,9 @@ We have verified Bluetooth playback, wireless firmware updates, independent left
 
 We are now completing Prototype 1 with a 3D-printed flexible TPU wearable headset, a compact pocket enclosure and battery-powered operation.
 
-[https://img.shields.io/badge/platform-ESP32--WROOM--32-555]
-[https://img.shields.io/badge/prototype-OSSIS-555]
-[https://img.shields.io/badge/tests-T01%20%2B%20T02%20%2B%20T03%20%2B%20T04%20passed-2d7a46]
+<img src="https://img.shields.io/badge/platform-ESP32--WROOM--32-555" alt="Platform: ESP32-WROOM-32">
+<img src="https://img.shields.io/badge/prototype-OSSIS-555" alt="Prototype: OSSIS">
+<img src="https://img.shields.io/badge/tests-T01%20%2B%20T02%20%2B%20T03%20%2B%20T04%20passed-2d7a46" alt="Verified tests: T01, T02, T03 and T04 passed">
 
 [Current firmware](code/ossis/main/main.ino) · [Upload guide](code/README.md) · [Bench setup](docs/test-setup.md) · [Test records](docs/test-results.md) · [Development log](docs/development-log.md) · [CAD & PCB](cad/README.md)
 
