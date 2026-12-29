@@ -1,4 +1,3 @@
-
 # OSSIS development log
 
 A chronological record of our hardware experiments, firmware milestones and prototype development.
@@ -13,32 +12,30 @@ flowchart TD
     retest["25 October 2026<br/>Single-BCT playback check"]
     t02["29 October 2026<br/>T02: Wireless OTA"]
     mono["29 October 2026<br/>Two BCTs on one amplifier<br/>Shared mono output"]
-
-    t03["7 November 2026
-    T03: Independent stereo playback<br/>PASSED"]
-    perf["T04: Perfboard prototype<br/>NEXT"]
-    battery["Battery integration and<br/>portable power testing"]
-    design["Product concept and<br/>industrial design"]
-    cad["3D enclosure and<br/>mechanical design"]
-    final["Final testing and<br/>audio optimization"]
+    t03["7 November 2026<br/>T03: Independent stereo playback<br/>PASSED"]
+    v1["18 November 2026<br/>OSSIS V1: 3D-printed mono<br/>wearable prototype"]
+    t04["28 December 2026<br/>T04: Custom single-layer stereo PCB<br/>PASSED"]
+    cad["V2 3D-printed TPU headset &<br/>pocket enclosure (IN PROGRESS)"]
+    battery["Battery & charging integration<br/>(IN PROGRESS)"]
+    final["Final Prototype 1 validation &<br/>audio optimization (NEXT)"]
 
     start --> t01
     t01 --> retest
     retest --> t02
     t02 --> mono
     mono --> t03
-    t03 --> perf
-    perf --> battery
-    battery --> design
-    design --> cad
-    cad --> final
+    t03 --> v1
+    v1 --> t04
+    t04 --> cad
+    cad --> battery
+    battery --> final
 
     classDef completed fill:#eaf3ec,stroke:#7b9e83,color:#23442a
     classDef planned fill:#edf2f7,stroke:#7896ad,color:#253d50
     classDef initial fill:#f5f1e9,stroke:#b29b70,color:#42351e
 
-    class t01,retest,t02,mono,t03 completed
-    class perf,battery,design,cad,final planned
+    class t01,retest,t02,mono,t03,v1,t04 completed
+    class cad,battery,final planned
     class start initial
 ```
 
@@ -51,7 +48,9 @@ flowchart TD
 | 25 October 2026 | Single-BCT listening check | No unwanted idle vibration or noticeable heating during the short check. A slight audio quality issue remained. |
 | 29 October 2026 | T02: Wireless OTA | Successfully uploaded firmware over Wi-Fi and returned to Bluetooth playback. |
 | 29 October 2026 | Two 8 Ω BCTs on one MAX98357A | Clear and loud phone playback using two BCTs connected in parallel. Laptop streaming showed slight noise and intermittent breakup. |
-| Subsequent stereo testing | T03: Independent stereo playback | Successfully tested two MAX98357A amplifiers with separate BCT outputs and independent left/right audio channels. |
+| 7 November 2026 | T03: Independent stereo playback | Successfully tested two MAX98357A amplifiers with separate BCT outputs and independent left/right audio channels. |
+| 18 November 2026 | OSSIS V1: 3D-printed mono wearable | Built and tested our first 3D-printed wearable bone-conduction headset in mono configuration and recorded a live playback demonstration. |
+| 28 December 2026 | T04: Custom single-layer stereo PCB | Designed, etched in-house at college and soldered a dedicated stereo PCB (`BCLK = GPIO 26`, `WS = GPIO 25`, `DIN = GPIO 27`, `1 kΩ / 220 Ω` right-channel divider, `470 µF` + `0.1 µF` decoupling). Verified independent stereo output on the custom board. |
 
 ## T01: Bluetooth playback baseline
 
@@ -71,7 +70,7 @@ Bluetooth playback and OTA operate in separate firmware modes. The ESP32 saves i
 
 The update procedure allows firmware uploads through Arduino IDE without a USB data connection after the initial installation.
 
-[ T02 test sketch](../code/ossis/tests/T02_mono_ota/T02_mono_ota.ino) · [OTA procedure](../code/ossis/tests/T02_mono_ota/README.md) · [OTA demonstration](https://youtu.be/clWIIejxp3k)
+[T02 test sketch](../code/ossis/tests/T02_mono_ota/T02_mono_ota.ino) · [OTA procedure](../code/ossis/tests/T02_mono_ota/README.md) · [OTA demonstration](https://youtu.be/clWIIejxp3k)
 
 ## 29 October: Shared-amplifier playback
 
@@ -94,7 +93,7 @@ It was an intermediate hardware milestone, not the final stereo configuration.
 
 ## T03: Independent stereo playback
 
-**PASSED.** We successfully implemented and tested independent left and right audio output using two MAX98357A amplifier modules.
+**PASSED · 7 November 2026.** We successfully implemented and tested independent left and right audio output using two MAX98357A amplifier modules.
 
 ### Hardware configuration
 
@@ -163,55 +162,73 @@ The two channels were verified independently using stereo test audio.
 [T03 firmware](../code/ossis/main/main.ino) · [T03 test procedure](../code/ossis/tests/T03_independent_stereo/README.md) · [Complete test results](test-results.md#t03-independent-stereo-playback)
 
 > [!NOTE]
-> T03 is now the current main firmware. The T02 wireless OTA implementation remains preserved separately and has not yet been integrated into the stereo firmware.
+> The T02 wireless OTA implementation remains preserved separately and has not yet been integrated into the stereo firmware.
+
+## 18 November: OSSIS V1 mono wearable prototype
+
+Using the shared-amplifier mono setup, we built and tested our first 3D-printed wearable headset (**OSSIS V1**) on 18 November 2026 to evaluate transducer placement, clamping force and real-world listening comfort.
+
+- **Hardware evidence:** [OSSIS V1 wearable photograph](../images/ossis_v1/ossis_v1.jpg) · [V1 demonstration video](https://youtu.be/oZbUPhnJGl8)
+- **3D files:** [V1 print-ready 3MF](../cad/3mf/bone_buds_print_ready.3mf) · [V1 component STLs](../cad/stl/parts/)
+
+## T04: Custom single-layer stereo PCB
+
+**PASSED · 28 December 2026.** Rather than building an intermediate perfboard assembly, we designed and etched a custom single-layer stereo PCB in-house at the college lab to replace the temporary breadboard wiring.
+
+### Key PCB updates from T03 bench
+
+- **I²S pinout remapped for clean single-layer routing:** `PIN_BCLK = GPIO 26`, `PIN_WS (LRC) = GPIO 25`, `PIN_DOUT (DIN) = GPIO 27` (updated from `GPIO 22`).
+- **Right-channel `SD_MODE` divider:** `1 kΩ` (`R1`, +5V → SD) and `220 Ω` (`R2`, SD → GND), giving ~0.90 V on the right MAX98357A.
+- **Power rail filtering:** Added a `470 µF` electrolytic capacitor (`C1`) and a `0.1 µF` ceramic capacitor (`C2`) across the 5 V supply rail.
+- **Bring-up lesson:** During initial power-up testing, reversing the MAX98357A breakout orientation caused a power rail short; verifying the physical copper pads against the module pinout (`LRC` toward the ESP32 antenna side, `Vin` toward `C1`) resolved the fault immediately.
+
+**Hardware evidence:** [V1 vs. V2 circuit comparison](../images/ossis_v2/ossis_v1_v2_circuit_comparison.jpeg) · [V2 etched copper side](../images/ossis_v2/ossis_v2_pcb_back.jpeg)
+
+[T04 PCB stereo sketch](../code/ossis/tests/T04_pcb_stereo/T04_pcb_stereo.ino) · [KiCad PCB & 1:1 UV etching files](../cad/pcb/)
 
 ## Current prototype
 
-OSSIS currently has a working Bluetooth stereo bench prototype using an ESP32-WROOM-32, two MAX98357A amplifiers and two bone-conduction transducers.
+OSSIS now has a working custom-etched stereo PCB (`T04`) running independent left/right 32-bit float DSP over Bluetooth A2DP with an ESP32-WROOM-32, two MAX98357A amplifiers and two bone-conduction transducers.
 
-The next objective is to move beyond temporary breadboard wiring and develop a more compact, portable and mechanically suitable prototype.
+The final steps for Prototype 1 are printing the updated flexible TPU wearable headset and pocket enclosure, integrating the battery and charging module, and running full wearable validation.
 
-## Next development stages
+## Next development stages (Completing Prototype 1)
 
 ```mermaid
 flowchart TD
-    t04["T04: Perfboard prototype"]
-    battery["Battery integration"]
-    power["Portable power and runtime testing"]
-    concept["Product concept exploration"]
-    mechanical["3D enclosure and mechanical design"]
-    validation["Final hardware validation"]
-    optimize["Audio and system optimization"]
+    t04["T04: Custom single-layer stereo PCB<br/>DONE (28 Dec 2026)"]
+    cad["V2 3D-printed TPU headset &<br/>pocket enclosure (IN PROGRESS)"]
+    battery["Battery & charging integration<br/>(IN PROGRESS)"]
+    validation["Final Prototype 1 validation &<br/>audio optimization (NEXT)"]
 
-    t04 --> battery
-    battery --> power
-    power --> concept
-    concept --> mechanical
-    mechanical --> validation
-    validation --> optimize
+    t04 --> cad
+    cad --> battery
+    battery --> validation
 
+    classDef done fill:#eaf3ec,stroke:#7b9e83,color:#23442a
     classDef next fill:#eaf2f8,stroke:#7896ad,color:#17324b
     classDef future fill:#f5f1e9,stroke:#b29b70,color:#42351e
 
-    class t04 next
-    class battery,power,concept,mechanical,validation,optimize future
+    class t04 done
+    class cad,battery next
+    class validation future
 ```
 
 | Stage | Work | Objective | Status |
 | --- | --- | --- | --- |
-| T04 | Perfboard prototype | Move from breadboard wiring to a more stable assembly | **NEXT** |
-| T04 | Battery integration | Develop battery-powered operation and test runtime | PLANNED |
-| T05 | Product concept | Explore the physical form, wearable arrangement and design direction | PLANNED |
-| T06 | 3D design | Develop the enclosure and mechanical assembly | PLANNED |
-| T07 | Final validation | Test audio quality, reliability, power consumption and thermal behaviour | PLANNED |
-| T07 | Optimization | Refine the hardware, firmware and overall listening experience | PLANNED |
+| T04 | Custom single-layer stereo PCB | Replace temporary breadboard wiring with an etched stereo PCB | **DONE** |
+| P1-CAD | V2 3D-printed wearable & casing | Print flexible TPU headset and compact pocket enclosure (`cad/ossis_v2_stl/`) | **IN PROGRESS** |
+| P1-PWR | Battery & charging integration | Integrate 1S LiPo battery, charging module and power switch into the casing | **IN PROGRESS** |
+| P1-VAL | Final Prototype 1 validation | Validate wearable comfort, audio clarity, battery runtime and reliability | **NEXT** |
 
 ## Documentation and references
 
 - [Test results](test-results.md)
 - [Bench setup and connections](test-setup.md)
 - [Firmware guide](../code/README.md)
+- [CAD & 3D printing guide](../cad/README.md)
 - [T01: Bluetooth playback](../code/ossis/tests/T01_wroom_bt_a2dp/README.md)
 - [T02: Wireless OTA](../code/ossis/tests/T02_mono_ota/README.md)
 - [T03: Independent stereo](../code/ossis/tests/T03_independent_stereo/README.md)
+- [T04: Custom PCB stereo sketch](../code/ossis/tests/T04_pcb_stereo/T04_pcb_stereo.ino)
 - [Documentation index](README.md)

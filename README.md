@@ -1,27 +1,29 @@
-
 # BoneBuds / OSSIS
 
 <img src="images/hero/ossis-masthead.png" alt="OSSIS / BoneBuds Prototype 1" width="720">
 
 We’re building OSSIS, the first BoneBuds prototype: a Bluetooth audio system that delivers sound through bone-conduction transducers.
 
-We have verified Bluetooth playback, wireless firmware updates and independent left/right stereo playback. Our current bench prototype uses an ESP32-WROOM-32, two MAX98357A amplifiers and two separate bone-conduction transducers (BCTs).
+We have verified Bluetooth playback, wireless firmware updates, independent left/right stereo playback, our V1 3D-printed mono wearable, and a custom etched single-layer stereo PCB. Our Prototype 1 hardware uses an ESP32-WROOM-32, two MAX98357A amplifiers and two separate bone-conduction transducers (BCTs).
 
-The next stage is moving from breadboard testing towards a compact perfboard assembly, battery-powered operation and a wearable product design.
+We are now completing Prototype 1 with a 3D-printed flexible TPU wearable headset, a compact pocket enclosure and battery-powered operation.
 
-![Platform: ESP32-WROOM-32](https://img.shields.io/badge/platform-ESP32--WROOM--32-555)
-![Prototype: OSSIS](https://img.shields.io/badge/prototype-OSSIS-555)
-![Verified tests: T01, T02 and T03 passed](https://img.shields.io/badge/tests-T01%20%2B%20T02%20%2B%20T03%20passed-2d7a46)
+[https://img.shields.io/badge/platform-ESP32--WROOM--32-555]
+[https://img.shields.io/badge/prototype-OSSIS-555]
+[https://img.shields.io/badge/tests-T01%20%2B%20T02%20%2B%20T03%20%2B%20T04%20passed-2d7a46]
 
-[Current firmware](code/ossis/main/main.ino) · [Upload guide](code/README.md) · [Bench setup](docs/test-setup.md) · [Test records](docs/test-results.md) · [Development log](docs/development-log.md)
+[Current firmware](code/ossis/main/main.ino) · [Upload guide](code/README.md) · [Bench setup](docs/test-setup.md) · [Test records](docs/test-results.md) · [Development log](docs/development-log.md) · [CAD & PCB](cad/README.md)
 
 ## Current status
 
-| Test | Scope | Status |
+| Test / Milestone | Scope | Status |
 | --- | --- | --- |
 | **T01: Bluetooth A2DP playback** | Bluetooth audio reception, DSP and I²S amplification | **PASSED** · 24 October 2026 |
 | **T02: Wireless OTA** | Firmware uploads over Wi-Fi using ArduinoOTA | **PASSED** · 29 October 2026 |
-| **T03: Independent stereo** | Two MAX98357A amplifiers and two separate BCTs | **PASSED** |
+| **T03: Independent stereo** | Two MAX98357A amplifiers and two separate BCTs | **PASSED** · 7 November 2026 |
+| **OSSIS V1: Mono wearable** | First 3D-printed bone-conduction wearable headset | **PASSED** · 18 November 2026 |
+| **T04: Custom stereo PCB** | Single-layer etched PCB with dual MAX98357A & power filtering | **PASSED (PCB)** · 28 December 2026 |
+| **Prototype 1 wearable & casing** | 3D-printed TPU headset, pocket enclosure & battery integration | **IN PROGRESS** |
 
 ## Audio architecture
 
@@ -82,7 +84,7 @@ The DSP chain uses 32-bit floating-point calculations, followed by a soft-knee l
 
 The configured I²S format is **44.1 kHz, 16-bit, two channels**. Hardware APLL is enabled in the current firmware.
 
-[Current DSP implementation](code/ossis/main/main.ino) · [T03 test documentation](code/ossis/tests/T03_independent_stereo/README.md)
+[Current DSP implementation](code/ossis/main/main.ino) · [T03 test documentation](code/ossis/tests/T03_independent_stereo/README.md) · [T04 PCB stereo sketch](code/ossis/tests/T04_pcb_stereo/T04_pcb_stereo.ino)
 
 ## T01: Bluetooth A2DP playback
 
@@ -168,7 +170,7 @@ The saved mode survives a reset. A reset alone does not exit OTA mode.
 
 ## T03: Independent Stereo Playback
 
-**PASSED.** We successfully verified independent left and right audio playback using two MAX98357A amplifier modules and two separate bone-conduction transducers.
+**PASSED · 7 November 2026.** We successfully verified independent left and right audio playback using two MAX98357A amplifier modules and two separate bone-conduction transducers.
 
 Each amplifier receives the same I²S clock and data signals but selects a different digital channel through its SD_MODE configuration.
 
@@ -180,7 +182,7 @@ The left amplifier drives the left BCT, and the right amplifier drives the right
 flowchart LR
     esp["ESP32-WROOM-32"]
 
-    esp --> bus["Shared I²S bus<br/>GPIO 26 / 25 / 22"]
+    esp --> bus["Shared I²S bus<br/>T03 Bench: GPIO 26 / 25 / 22<br/>T04 PCB: GPIO 26 / 25 / 27"]
 
     bus --> left["Left MAX98357A"]
     bus --> right["Right MAX98357A"]
@@ -196,12 +198,12 @@ The two amplifiers use different SD_MODE configurations:
 | Amplifier | SD_MODE connection | Selected channel |
 | --- | --- | --- |
 | Left | Direct +5V connection | Left |
-| Right | 1 kΩ / 230 Ω resistor divider | Right |
+| Right | 1 kΩ / 230 Ω (T03 bench) or 1 kΩ / 220 Ω (T04 PCB) resistor divider | Right |
 
 The tested right-channel resistor arrangement uses:
 
 - 1 kΩ (Brown - Black - Red - Gold) from +5V to SD_MODE.
-- 230 Ω (Red - Orange - Brown - Gold) from SD_MODE to GND.
+- 230 Ω (T03 bench) / 220 Ω (Red - Red - Brown - Gold, T04 PCB) from SD_MODE to GND.
 
 > [!WARNING]
 > Keep the speaker outputs of the two MAX98357A amplifiers electrically separate. Each amplifier drives only its own BCT.
@@ -229,23 +231,46 @@ We verified independent channel playback using stereo test audio.
 
 [T03 test sketch](code/ossis/tests/T03_independent_stereo/T03_independent_stereo.ino) · [T03 test procedure](code/ossis/tests/T03_independent_stereo/README.md) · [T03 test record](docs/test-results.md#t03-independent-stereo-playback)
 
+## T04: Prototype 1 — V1 (Mono) to V2 (Custom Stereo PCB)
+
+Our first wearable iteration (**V1**, 18 November 2026) validated single-amplifier mono playback on a 3D-printed headset. For **V2 / T04** (28 December 2026), we moved from breadboard wiring to an in-house etched single-layer stereo PCB (`cad/pcb/ossis_pcb.kicad_pcb`) supporting independent left/right MAX98357A amplification.
+
+- **V2 PCB I²S bus:** `BCLK = GPIO 26`, `WS (LRC) = GPIO 25`, `DIN = GPIO 27`.
+- **Power filtering & channel select:** `470 µF` electrolytic (`C1`) and `0.1 µF` ceramic (`C2`) across the 5 V rail, with a `1 kΩ / 220 Ω` divider (~0.90 V) on the right amplifier's `SD_MODE` pin.
+- **Verification note:** Cross-swapping both MAX98357A modules confirmed both PCB amplifier channels pass cleanly; one BCT unit is currently under inspection after isolating a no-output fault to that transducer.
+- **PCB & V2 CAD files:** [T04 PCB stereo firmware](code/ossis/tests/T04_pcb_stereo/T04_pcb_stereo.ino) · [KiCad PCB & 1:1 UV etching PDF](cad/pcb/) · [V2 3D print files](cad/ossis_v2_stl/OSSIS_print_files/)
+
+### OSSIS V1 (Mono Wearable Prototype — 18 November 2026)
+
+| OSSIS V1 Headset | V1 Demonstration Video |
+| :---: | :---: |
+| [<img src="images/ossis_v1/ossis_v1.jpg" alt="OSSIS V1 mono bone-conduction wearable prototype" width="360">](images/ossis_v1/ossis_v1.jpg) | [<img src="https://img.youtube.com/vi/oZbUPhnJGl8/hqdefault.jpg" alt="OSSIS V1 mono prototype demonstration" width="360">](https://youtu.be/oZbUPhnJGl8) |
+| First 3D-printed mono headset prototype | **Watch V1 mono demo on YouTube** |
+
+### OSSIS V2 (Custom Etched Stereo PCB — 28 December 2026)
+
+| V1 vs. V2 Circuit Comparison | V2 Etched Copper Back Side |
+| :---: | :---: |
+| [<img src="images/ossis_v2/ossis_v1_v2_circuit_comparison.jpeg" alt="Comparison between OSSIS V1 wired circuit and V2 custom PCB" width="360">](images/ossis_v2/ossis_v1_v2_circuit_comparison.jpeg) | [<img src="images/ossis_v2/ossis_v2_pcb_back.jpeg" alt="OSSIS V2 single-layer etched PCB copper traces" width="360">](images/ossis_v2/ossis_v2_pcb_back.jpeg) |
+| Breadboard wiring vs. compact V2 stereo PCB | In-house etched single-layer copper side |
 
 ## Bill of Materials
 
-Our current T03 bench prototype uses one ESP32 development board, two amplifier modules and two bone-conduction transducers.
+Our Prototype 1 build uses one ESP32 development board, two amplifier modules, two bone-conduction transducers and TPU 95A filament for the 3D-printed wearable parts.
 
 | Reference photo | Part and use | Qty | Unit cost | Total |
 | :---: | --- | :---: | ---: | ---: |
 | <img src="images/components/esp32-wroom-reference.jpg" alt="ESP32-WROOM development board" width="130"> | [ESP32-WROOM-32 development board](https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32/hw-reference/esp32/get-started-devkitc.html)<br>38 pins; Bluetooth, DSP, I²S and Wi-Fi | 1 | ₹400 | ₹400 |
 | <img src="images/components/max98357a-reference.jpg" alt="MAX98357A amplifier breakout" width="110"> | [MAX98357A amplifier](https://www.hubtronics.in/max98357a-stereo-amplifier-module)<br>I²S input, mono Class-D output | 2 | ₹200 | ₹400 |
 | <img src="images/components/adafruit-bct-1674.jpg" alt="Adafruit 1674 bone-conduction transducer" width="130"> | [Adafruit BCT, product 1674](https://www.adafruit.com/product/1674)<br>8 Ω, 1 W RMS each | 2 | ₹700 | ₹1,400 |
-| | **Estimated hardware total** | | | **₹2,200** |
+| — | [TPU 95A 3D-printing filament (1.75 mm, 1 kg spool)](https://robu.in/product/pro-range-tpu-95a-filament-1-75mm-1-kg-spool-black/)<br>Flexible wearable headband, cushion cups and cable clips | 1 spool | ₹1,400 | ₹1,400 |
+| | **Estimated hardware total** | | | **₹3,600** |
 
-The 1 kΩ and 230 Ω resistors used for right-channel selection are existing components and are not included in the estimated total.
+The custom single-layer PCB was etched in-house at the college lab at no added cost; passive components (1 kΩ and 220 Ω/230 Ω resistors, capacitors and headers) are existing lab stock and are not included above. Only a small fraction of the 1 kg TPU spool is consumed per headset print.
 
 ### Wiring
 
-The current bench wiring uses shared I²S connections and independent amplifier outputs.
+The current setup uses shared I²S connections (`GPIO 26 / 25 / 22` on the T03 bench build; `GPIO 26 / 25 / 27` on the T04 custom PCB) and independent amplifier outputs.
 
 [Connection table and SD_MODE wiring](docs/test-setup.md)
 
@@ -256,14 +281,14 @@ The older [shared-amplifier wiring diagram](images/diagrams/ossis-wiring.svg) do
 ## Firmware and repository
 
 > [!IMPORTANT]
-> **Current firmware:** [main.ino](code/ossis/main/main.ino) contains the latest working **T03 independent stereo implementation**. It currently does not include the T02 wireless OTA functionality.
+> **Current firmware:** [main.ino](code/ossis/main/main.ino) contains the stereo DSP implementation, and [T04_pcb_stereo.ino](code/ossis/tests/T04_pcb_stereo/T04_pcb_stereo.ino) maps `PIN_DOUT` to `GPIO 27` for the etched V2 PCB. Wireless OTA (T02) is currently kept as a separate test sketch.
 
 ```text
 code/
   README.md
   ossis/
     main/
-      main.ino                       Current T03 stereo firmware
+      main.ino                       Current stereo firmware
     tests/
       T01_wroom_bt_a2dp/
         T01_wroom_bt_a2dp.ino        Bluetooth playback baseline
@@ -272,16 +297,27 @@ code/
         T02_mono_ota.ino             Wireless OTA experiment
         README.md
       T03_independent_stereo/
-        T03_independent_stereo.ino   Independent stereo test
+        T03_independent_stereo.ino   Independent stereo bench test
         README.md
+      T04_pcb_stereo/
+        T04_pcb_stereo.ino           Custom V2 PCB stereo test (GPIO 26/25/27)
 
 cad/
   README.md                          Mechanical specifications & 3D printing guide
   3mf/
-    bone_buds_print_ready.3mf        Complete multi-part 3MF project with build-plate layout
+    bone_buds_print_ready.3mf        V1 multi-part 3MF project
   stl/
-    bone_buds_print_ready.stl        Print-ready build plate assembly (all 10 components)
-    parts/                           Individual component STLs (Band, Pod, Holders, Caps, etc.)
+    bone_buds_print_ready.stl        V1 print-ready build plate assembly (10 components)
+    parts/                           V1 individual component STLs
+  ossis_v2_stl/
+    OSSIS_print_files/               V2 TPU headset & pocket enclosure STLs + CAD scripts
+  ossis_v2_stl.zip                   V2 STL archive
+  pcb/
+    ossis_pcb_project.kicad_pro      KiCad project
+    ossis_pcb.kicad_pcb              Single-layer stereo PCB layout
+    ossis_pcb_bom.csv                PCB bill of materials
+    ossis_pcb_negative_uv_1to1.pdf   1:1 UV etching artwork
+    3dmodels/                        ESP32 & MAX98357A STEP models
 
 docs/
   README.md                          Documentation index
@@ -293,6 +329,11 @@ images/
   hero/                              Project masthead
   components/                        Hardware reference photos
   diagrams/                          Architecture and wiring diagrams
+  ossis_v1/
+    ossis_v1.jpg                     V1 mono wearable prototype
+  ossis_v2/
+    ossis_v1_v2_circuit_comparison.jpeg   V1 vs. V2 circuit comparison
+    ossis_v2_pcb_back.jpeg           V2 etched copper side
   tests/
     T02/                             OTA test evidence
     T03/                             Stereo hardware evidence
@@ -300,17 +341,15 @@ images/
 
 [Documentation index](docs/README.md) · [Test results](docs/test-results.md) · [Development log](docs/development-log.md) · [Firmware guide](code/README.md)
 
-## Next work
+## Next work (Completing Prototype 1)
 
-With independent stereo playback verified, our next objective is to move towards a more compact, battery-powered and wearable prototype.
+With independent stereo playback and the custom PCB verified, the remaining work completes Prototype 1 as a self-contained wearable unit.
 
 | Work | State | Next action |
 | --- | --- | --- |
-| **Perfboard prototype** | NEXT | Replace temporary breadboard connections with a more stable assembly |
-| **Battery integration** | Planned | Develop portable power and test battery-powered playback and runtime |
-| **Product concept** | Planned | Explore product form, wearable arrangement and industrial design ideas |
-| **3D mechanical design** | In progress | Print-ready 3MF project & component STLs published in `cad/` |
-| **Final testing** | Planned | Validate audio quality, reliability, power consumption and thermal behaviour |
-| **System optimization** | Planned | Refine firmware, hardware and overall listening experience |
+| **Custom single-layer PCB (T04)** | Done | Etched and verified stereo PCB replacing the breadboard setup |
+| **3D mechanical design & print** | In progress | Print updated flexible TPU headset and pocket enclosure from `cad/ossis_v2_stl/` |
+| **Battery integration** | In progress | Integrate 1S LiPo battery and charging module into the pocket casing |
+| **Final Prototype 1 testing** | Next | Validate wearable comfort, audio clarity, battery runtime and reliability |
 
 [Development log](docs/development-log.md) · [Test results](docs/test-results.md) · [Bench setup](docs/test-setup.md)

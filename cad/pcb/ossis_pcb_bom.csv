@@ -1,0 +1,9 @@
+Ref,Value,Quantity,Notes
+U1,"ESP32-WROOM-32-38P",1,"Single-layer THT, 0 jumpers"
+U2,"MAX98357A (LEFT)",1,"Single-layer THT, 0 jumpers"
+U3,"MAX98357A (RIGHT)",1,"Single-layer THT, 0 jumpers"
+R1,"560k (Right Ch Pull-Up)",1,"Single-layer THT, 0 jumpers"
+R2,"Optional Divider GND (DNP)",1,"Single-layer THT, 0 jumpers"
+J1,"5V_IN Screw Terminal (5.08mm)",1,"Single-layer THT, 0 jumpers"
+C1,"470uF 25V Electrolytic",1,"Single-layer THT, 0 jumpers"
+C2,"0.1uF Ceramic (Optional)",1,"Single-layer THT, 0 jumpers"

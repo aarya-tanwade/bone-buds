@@ -1,0 +1,26 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.762,
+        "min_track_width": 1.016,
+        "min_hole_clearance": 0.5
+      }
+    }
+  },
+  "meta": {
+    "filename": "OSSIS_Alpha1_V2.kicad_pro",
+    "version": 1
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.85,
+        "track_width": 1.016,
+        "via_diameter": 2.0,
+        "via_drill": 1.0
+      }
+    ]
+  }
+}

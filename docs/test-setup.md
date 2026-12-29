@@ -1,7 +1,6 @@
-
 # T03: Independent Stereo Playback
 
-**PASSED.** We verified independent left and right Bluetooth audio playback using an ESP32-WROOM-32, two MAX98357A amplifiers and two bone-conduction transducers.
+**PASSED · 7 November 2026.** We verified independent left and right Bluetooth audio playback using an ESP32-WROOM-32, two MAX98357A amplifiers and two bone-conduction transducers.
 
 Each amplifier receives the same I²S clock and data connections but selects a different audio channel through its SD_MODE pin. The left amplifier drives the left BCT, while the right amplifier drives the right BCT.
 
@@ -82,6 +81,9 @@ The processing chain uses 32-bit floating-point calculations, followed by a soft
 
 Both MAX98357A modules share the same I²S signals and power supply from the ESP32 setup.
 
+> [!NOTE]
+> The connections below document the **T03 breadboard bench setup** (`DIN = GPIO 22`, `230 Ω` lower divider resistor). For the custom etched V2 PCB (`DIN = GPIO 27`, `220 Ω` lower divider resistor), see [T04_pcb_stereo.ino](../T04_pcb_stereo/T04_pcb_stereo.ino).
+
 ### Shared connections
 
 | ESP32 / Power | Left MAX98357A | Right MAX98357A |
@@ -161,7 +163,7 @@ Start at a low playback volume and check the amplifier and transducer temperatur
 
 ## Test results
 
-**T03 independent stereo playback was successfully verified.**
+**T03 independent stereo playback was successfully verified on 7 November 2026.**
 
 | Verification | Result |
 | --- | --- |
@@ -184,9 +186,9 @@ The following photograph documents the actual T03 stereo bench setup.
 
 ## Firmware notes
 
-- [Current main firmware](../../main/main.ino) contains the working T03 stereo implementation.
-- This test sketch is retained as the T03 experiment record.
+- [Current main firmware](../../main/main.ino) contains the stereo DSP implementation.
+- This test sketch is retained as the T03 bench experiment record.
 - T03 uses independent left and right DSP processing.
-- The T02 wireless OTA functionality has not yet been integrated into the current main firmware.
+- The T02 wireless OTA functionality has not yet been integrated into the stereo firmware.
 
-[Previous test: T02 Wireless OTA](../T02_mono_ota/README.md) · [Test results](../../../../docs/test-results.md#t03-independent-stereo-playback) · [Development log](../../../../docs/development-log.md)
+[Previous test: T02 Wireless OTA](../T02_mono_ota/README.md) · [Next test: T04 Custom Stereo PCB](../T04_pcb_stereo/T04_pcb_stereo.ino) · [Test results](../../../../docs/test-results.md#t03-independent-stereo-playback) · [Development log](../../../../docs/development-log.md)

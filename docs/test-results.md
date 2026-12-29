@@ -1,11 +1,12 @@
-
 # OSSIS test results
 
 | ID | Test | Status | Evidence |
 | --- | --- | --- | --- |
 | T01 | Bluetooth A2DP playback | **PASSED** · 24 October 2026 | [Demonstration](https://youtube.com/shorts/Wacn75VJihI) |
 | T02 | Wireless OTA | **PASSED** · 29 October 2026 | [Demonstration](https://youtu.be/clWIIejxp3k) · [OTA screenshot](../images/tests/T02/ota-upload-arduino-ide.png) |
-| T03 | Independent left/right stereo playback | **PASSED** | [Test sketch](../code/ossis/tests/T03_independent_stereo/T03_independent_stereo.ino) · [Test procedure](../code/ossis/tests/T03_independent_stereo/README.md) |
+| T03 | Independent left/right stereo playback | **PASSED** · 7 November 2026 | [Test sketch](../code/ossis/tests/T03_independent_stereo/T03_independent_stereo.ino) · [Test procedure](../code/ossis/tests/T03_independent_stereo/README.md) |
+| V1 | Mono wearable headset prototype | **PASSED** · 18 November 2026 | [V1 photo](../images/ossis_v1/ossis_v1.jpg) · [V1 demonstration](https://youtu.be/oZbUPhnJGl8) |
+| T04 | Custom single-layer stereo PCB | **PASSED (PCB)** · 28 December 2026 | [T04 PCB sketch](../code/ossis/tests/T04_pcb_stereo/T04_pcb_stereo.ino) · [PCB comparison](../images/ossis_v2/ossis_v1_v2_circuit_comparison.jpeg) · [Copper side](../images/ossis_v2/ossis_v2_pcb_back.jpeg) |
 
 ## T01: Bluetooth A2DP playback
 
@@ -46,7 +47,7 @@ We successfully uploaded firmware wirelessly and returned to Bluetooth playback.
 
 ## T03: Independent stereo playback
 
-**PASSED.**
+**PASSED · 7 November 2026**
 
 We successfully tested independent left and right audio playback using:
 
@@ -73,21 +74,45 @@ Independent channel playback was verified using stereo test audio.
 
 ### Firmware
 
-The T03 stereo implementation is now the current main firmware.
+[Current main firmware](../code/ossis/main/main.ino) · [T03 test sketch](../code/ossis/tests/T03_independent_stereo/T03_independent_stereo.ino) · [T03 test procedure](../code/ossis/tests/T03_independent_stereo/README.md)
 
-[Current firmware](../code/ossis/main/main.ino) · [T03 test sketch](../code/ossis/tests/T03_independent_stereo/T03_independent_stereo.ino) · [T03 test procedure](../code/ossis/tests/T03_independent_stereo/README.md)
+The stereo firmware currently focuses on Bluetooth stereo playback. The wireless OTA functionality from T02 has not yet been integrated into it.
 
-The T03 firmware currently focuses on Bluetooth stereo playback. The wireless OTA functionality from T02 has not yet been integrated into it.
+## 18 November: OSSIS V1 mono wearable prototype
 
-## Next development stage
+**PASSED · 18 November 2026**
 
-With independent stereo playback verified, development moves from breadboard testing towards a more compact hardware prototype.
+We integrated the mono shared-amplifier electronics into our first 3D-printed bone-conduction wearable headset and verified real-world playback and placement.
+
+- **Evidence:** [OSSIS V1 photograph](../images/ossis_v1/ossis_v1.jpg) · [V1 demonstration video](https://youtu.be/oZbUPhnJGl8)
+
+## T04: Custom single-layer stereo PCB
+
+**PASSED (PCB & Amplifier Channels) · 28 December 2026**
+
+We fabricated and populated our in-house etched single-layer stereo PCB (`BCLK = GPIO 26`, `WS = GPIO 25`, `DIN = GPIO 27`, `1 kΩ / 220 Ω` right-channel `SD_MODE` divider, `470 µF` + `0.1 µF` rail decoupling) and ran stereo bring-up tests using [T04_pcb_stereo.ino](../code/ossis/tests/T04_pcb_stereo/T04_pcb_stereo.ino).
+
+### Verification & fault isolation
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| PCB power-up & ESP32 boot | **PASSED** | Verified after correcting MAX98357A breakout orientation on the headers |
+| Bluetooth A2DP & I²S routing (`26 / 25 / 27`) | **PASSED** | Clean audio output with zero PCB trace shorts |
+| Dual MAX98357A amplifier channels | **PASSED** | Cross-swapped both MAX98357A modules across headers; both PCB channels drive audio cleanly |
+| Transducer #1 (working BCT) | **PASSED** | Plays cleanly on both amplifier outputs |
+| Transducer #2 (faulty BCT) | **UNDER INSPECTION** | Cross-swapping both amplifiers and transducers isolated the no-output fault to this specific BCT unit (lead/coil continuity check pending) |
+
+**Hardware evidence:** [V1 vs. V2 circuit comparison](../images/ossis_v2/ossis_v1_v2_circuit_comparison.jpeg) · [V2 etched copper side](../images/ossis_v2/ossis_v2_pcb_back.jpeg) · [PCB source files](../cad/pcb/)
+
+## Next steps (Completing Prototype 1)
+
+With the custom stereo PCB verified, the remaining work completes Prototype 1 as a wearable unit.
 
 | Stage | Work | Status |
 | --- | --- | --- |
-| T04 | Perfboard implementation and battery-powered testing | NEXT |
-| T05 | Product concept and industrial design exploration | PLANNED |
-| T06 | 3D enclosure and mechanical design | PLANNED |
-| T07 | Final hardware testing, audio optimization and refinement | PLANNED |
+| T04 | Inspect / repair or replace Transducer #2 lead and re-verify dual-BCT stereo on V2 PCB | **IN PROGRESS** |
+| P1-CAD | 3D-print updated flexible TPU headset and pocket enclosure (`cad/ossis_v2_stl/`) | **IN PROGRESS** |
+| P1-PWR | Battery and USB-C charging integration inside the pocket casing | **IN PROGRESS** |
+| P1-VAL | Final Prototype 1 wearable validation, audio clarity and battery runtime testing | **NEXT** |
 
 [Development log](development-log.md) · [Bench setup](test-setup.md) · [Documentation index](README.md)

@@ -1,13 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════
 //  BoneBuds Stereo HQ — ESP32 (38-pin) + Dual MAX98357A + Bone Transducers
-//
-//  Upgrades for Crystal-Clear High-Quality Stereo:
-//   1. Single-Pass 32-bit Float DSP per channel (Left & Right isolated)
-//      — Eliminates 3x int16<->float re-quantization hiss & buffer lag
-//   2. Pre-Gain Headroom (-4.5 dB) + Soft-Knee Limiter
-//      — Prevents +4 dB / +2.5 dB EQ boosts from overflowing int16_t
-//   3. Fixed RBJ Audio EQ Cookbook math for Peaking & High-Shelf filters
-//   4. ESP32 Hardware APLL enabled (use_apll = true) for low-jitter I2S clock
+//  Updated for OSSIS Alpha 1 V2 PCB (LRC=25, BCLK=26, DIN=27)
 //
 //  Pipeline: Bluetooth A2DP (Stereo) → StereoDSP (L/R Float Chain) → I2S DMA
 // ═══════════════════════════════════════════════════════════════════════════
@@ -18,10 +11,10 @@
 #include "AudioTools/CoreAudio/AudioFilter/Filter.h"
 #include "BluetoothA2DPSink.h"
 
-// ── GPIO Pins (Unchanged — Wire both Left & Right MAX98357A to these) ──────
-#define PIN_BCLK         26      // MAX98357A BCLK
-#define PIN_WS           25      // MAX98357A LRC / WS
-#define PIN_DOUT         22      // MAX98357A DIN
+// ── GPIO Pins (OSSIS Alpha 1 V2 PCB — Shared by Left & Right MAX98357A) ────
+#define PIN_BCLK         26      // MAX98357A BCLK (ESP32 GPIO 26)
+#define PIN_WS           25      // MAX98357A LRC  (ESP32 GPIO 25)
+#define PIN_DOUT         27      // MAX98357A DIN  (ESP32 GPIO 27 — updated from 22)
 
 // ── Audio Format Settings ──────────────────────────────────────────────────
 #define SAMPLE_RATE      44100
@@ -136,13 +129,11 @@ public:
   }
 
   float process(float in) override {
-    // Run entire chain in 32-bit float (no intermediate int16 quantization)
     float s = in * preGain;
     s = hpf.process(s);
     s = peak.process(s);
     s = shelf.process(s);
 
-    // Soft-knee saturation above 90% full scale to prevent harsh clipping
     const float threshold = 29490.0f; // 90% of 32767
     if (s > threshold) {
       s = threshold + (32767.0f - threshold) * tanhf((s - threshold) / (32767.0f - threshold));
@@ -150,7 +141,6 @@ public:
       s = -threshold - (32767.0f - threshold) * tanhf((-s - threshold) / (32767.0f - threshold));
     }
 
-    // Hard safety clamp so int16_t never wraps around
     if (s > 32767.0f)  s = 32767.0f;
     if (s < -32768.0f) s = -32768.0f;
     return s;
@@ -189,8 +179,8 @@ void setup() {
   i2s_cfg.sample_rate     = SAMPLE_RATE;
   i2s_cfg.bits_per_sample = BITS_PER_SAMPLE;
   i2s_cfg.channels        = CHANNELS;
-  i2s_cfg.use_apll        = true;   // Dedicated ESP32 Audio PLL for clean clock
-  i2s_cfg.buffer_size     = 512;    // Large DMA buffers prevent BT underrun pops
+  i2s_cfg.use_apll        = true;
+  i2s_cfg.buffer_size     = 512;
   i2s_cfg.buffer_count    = 10;
   i2s_out.begin(i2s_cfg);
 
@@ -204,13 +194,12 @@ void setup() {
   stereo_dsp.begin(info);
 
   // ── 3. Start Bluetooth A2DP Sink ────────────────────────────────────────
-  a2dp_sink.set_volume(127);          // Full digital resolution from phone/PC
+  a2dp_sink.set_volume(127);
   a2dp_sink.start("BoneBuds Stereo HQ");
   Serial.println("[BoneBuds Stereo] Ready! Connect to \"BoneBuds Stereo HQ\"");
 }
 
 
 void loop() {
-  // Audio processing runs on the high-priority A2DP/I2S FreeRTOS tasks
   delay(1000);
 }
